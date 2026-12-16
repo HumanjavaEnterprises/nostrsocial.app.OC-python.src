@@ -21,7 +21,7 @@ pytest -v
   - `resonance.py` — Cross-channel recognition and identity linking (not surveillance)
   - `guardrails.py` — Content screening: banned words, topics, entities with operator overrides
   - `data/` — Bundled JSON filter lists (banned_words, banned_topics, banned_entities)
-  - `verify.py` — Challenge-response verification (stub in 0.1.0)
+  - `verify.py`: challenge creation works; verification is a stub
   - `storage.py` — MemoryStorage + FileStorage backends
 - `tests/` — pytest suite
 - `clawhub/` — OpenClaw skill metadata
@@ -30,9 +30,9 @@ pytest -v
 
 - Python 3.10+, hatchling build, ruff linter (100 char line length)
 - Dependency: `bech32>=1.2.0` only (nostrkey removed — proxy.py implements bech32 encoding directly)
-- Capacity limits are constants in `types.py` — do not bypass them
+- Default capacity limits live in `types.py` and can be overridden per enclave via `create()`; do not bypass the enforcement
 - Proxy npubs are deterministic (HMAC-SHA256) — same input always produces same output
-- `verify_challenge()` raises NotImplementedError in 0.1.0 — this is intentional
+- `verify_challenge()` still raises NotImplementedError (intentional until relay-based verification exists)
 - Resonance is recognition, not surveillance — only checks existing contacts, never mines external data
 - Linking is always explicit — matching npubs don't auto-merge
 - Guardrails: bundled defaults in `data/*.json`, operators can override via `extra_words`/`extra_topics`/`extra_entities`

@@ -8,7 +8,7 @@ Not a contact list. A relationship system — with trust tiers, drift detection,
 pip install nostrsocial
 ```
 
-> **v0.1.4 — part of the coordinated 2026-07 correctness release** (staged, pending PyPI publish). The whole Nostr library family was audited together and every package is now verified against a shared spine of known-answer test vectors (NIP-44 v2, NIP-49, NIP-19 TLV, BIP-340) so encode/decode bugs can't hide inside self-round-trip tests. This release fixes guardrail severity ranking so the highest-severity match always wins, and reconciles with the 0.1.3 security-hardening line (device-secret redaction in `__repr__`). See [`CHANGELOG.md`](./CHANGELOG.md).
+> **v0.1.4: part of the coordinated 2026-07 correctness release**. The whole Nostr library family was audited together and every package is now verified against a shared spine of known-answer test vectors (NIP-44 v2, NIP-49, NIP-19 TLV, BIP-340) so encode/decode bugs can't hide inside self-round-trip tests. This release fixes guardrail severity ranking so the highest-severity match always wins, and reconciles with the 0.1.3 security-hardening line (device-secret redaction in `__repr__`). See [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## What This Does
 
@@ -25,15 +25,20 @@ NostrSocial gives your agent:
 ## Quick Start
 
 ```python
+import os
 from nostrsocial import SocialEnclave, Tier, FileStorage
 
-# Create a social graph with persistent storage
-storage = FileStorage("~/.agent/social.json")
+# Create a social graph with persistent storage.
+# FileStorage uses the path exactly as given: it does not expand "~"
+# and does not create missing directories, so do both first.
+path = os.path.expanduser("~/.agent/social.json")
+os.makedirs(os.path.dirname(path), exist_ok=True)
+storage = FileStorage(path)
 enclave = SocialEnclave.create(storage)
 
 # ⚠️ Back up the device secret — lose it, lose all proxy identities
 secret = enclave.export_secret()
-# Store this securely! (encrypted backup, hardware vault, NostrKeep)
+# Store this securely! (encrypted backup, hardware vault)
 
 # Add contacts at different trust levels
 enclave.add("alice@example.com", "email", Tier.CLOSE, display_name="Alice")
@@ -64,10 +69,13 @@ The same angry message from a stranger:
 
 ```python
 result = enclave.evaluate("stranger@example.com", "email", signals)
-print(result.approach)           # "brief and boundaried"
-print(result.adjusted_warmth)    # 0.20 (guarded)
-print(result.action)             # WATCH
+print(result.approach)           # "neutral and professional"
+print(result.adjusted_warmth)    # 0.50 (neutral, no grace extended)
+print(result.adjusted_token_budget)  # 500
+print(result.action)             # HOLD
 ```
+
+Once a stranger's hostility passes 0.5 the result becomes `"brief and boundaried"`, warmth 0.20, action `WATCH`.
 
 Close friends get grace. Strangers don't. Familiar contacts showing vulnerability get flagged as promotion opportunities. Severe boundary violations trigger block recommendations regardless of tier.
 
@@ -150,11 +158,18 @@ All capacities and drift thresholds are configurable per agent instance.
 When Alice emails you on Monday and DMs you on Nostr on Tuesday, she shouldn't have to re-introduce herself.
 
 ```python
-# Someone new appears — do I already know them?
-matches = enclave.recognize("@alicedev", "twitter", claimed_npub="npub1alice...")
-# → [Recognition(confidence=0.95, reason="Same npub claimed")]
+# Alice is already a contact, and she has shared her npub
+enclave.add("alice@example.com", "email", Tier.CLOSE,
+            display_name="Alice", claimed_npub="npub1alice...")
 
-# If confident, link them explicitly
+# Someone new appears. Do I already know them?
+matches = enclave.recognize("@alicedev", "twitter", claimed_npub="npub1alice...")
+# matches[0].confidence == 0.95
+# matches[0].reason == "Same npub claimed across channels"
+
+# If confident, link them explicitly. link() merges two existing contacts,
+# so the new identity has to be added first (KeyError otherwise).
+enclave.gray("@alicedev", "twitter")
 result = enclave.link("alice@example.com", "email", "@alicedev", "twitter")
 # One person, one entry, multiple channels remembered
 ```
@@ -167,9 +182,9 @@ Every contact has an identity state: **Proxy → Claimed → Verified**
 
 - **Proxy**: Deterministic HMAC-derived npub from email/phone. They don't know it exists.
 - **Claimed**: They've shared their npub. Unverified but useful.
-- **Verified**: They've signed a cryptographic challenge proving ownership.
+- **Verified**: Reserved for contacts who have signed a cryptographic challenge proving ownership.
 
-Verified contacts get a subtle +0.05 warmth boost. The agent treats them slightly better — no nagging, just a better experience.
+Challenge verification is not implemented yet: `enclave.create_challenge()` generates a nonce, but `enclave.verify()` raises `NotImplementedError`, so nothing in the library moves a contact to Verified. The behavior rules already give a Verified contact a +0.05 warmth boost for when that lands.
 
 ```python
 # See who would benefit from verification
@@ -199,7 +214,7 @@ The device secret is the root of all proxy npub derivation. **If you lose it, yo
 secret = enclave.export_secret()  # base64 string
 
 # Restore from backup
-enclave = SocialEnclave.restore(secret, storage=FileStorage("~/.agent/social.json"))
+enclave = SocialEnclave.restore(secret, storage=FileStorage(path))  # path prepared as in Quick Start
 # Same secret + same identifier = same proxy npub
 ```
 
@@ -208,8 +223,8 @@ enclave = SocialEnclave.restore(secret, storage=FileStorage("~/.agent/social.jso
 ```python
 from nostrsocial import SocialEnclave, ConversationSignals, Tier, FileStorage
 
-# Boot
-storage = FileStorage("~/.agent/social.json")
+# Boot (path prepared as in Quick Start)
+storage = FileStorage(path)
 enclave = SocialEnclave.load(storage) or SocialEnclave.create(storage)
 
 # On every incoming message:
@@ -243,7 +258,7 @@ If you're building with it, we want to hear what works and what doesn't. File is
 
 ## OpenClaw Skill
 
-NostrSocial is published on [ClawHub](https://loginwithnostr.com/python-agents) as the `nostrsocial` skill. It's the **Relationships** pillar of sovereign AI autonomy — alongside [NostrKey](https://nostrkey.com) (Identity), [NostrWalletConnect](https://pypi.org/project/nostrwalletconnect/) (Finance), and [NostrCalendar](https://pypi.org/project/nostrcalendar/) (Time).
+NostrSocial is published on [ClawHub](https://loginwithnostr.com/python-agents) as the `nostrsocial` skill. It's the **Relationships** pillar of the NSE stack, which has seven pillars in three groups: Self (identity, profile, memory), Agency (finance, time) and Others (relationships, alignment). [nse-orchestrator](https://pypi.org/project/nse-orchestrator/) 0.3.x wires all seven.
 
 Full documentation, support, and policies at [loginwithnostr.com/python-agents](https://loginwithnostr.com/python-agents).
 

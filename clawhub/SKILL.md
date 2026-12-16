@@ -50,7 +50,7 @@ This is more than a flat contacts database. Trust tiers determine how the agent 
 
 Tell them:
 
-> "I will maintain a contact list with trust tiers (intimate, close, familiar, known, blocked). This shapes how I interact with people — token budgets, warmth, whether I can initiate contact. Capacity is capped at Dunbar's number (150 contacts). I need my NostrKey identity set up first."
+> "I will maintain a contact list with trust tiers (intimate, close, familiar, known, blocked). This shapes how I interact with people: token budgets, warmth, whether I can initiate contact. Capacity is capped at Dunbar's number (150 contacts)."
 
 Before proceeding, confirm:
 - They understand this will affect how you **behave** toward different people (not just store names)
@@ -76,9 +76,7 @@ The model is rooted in Dunbar's number: about 150 meaningful relationships at on
 
 ## Prerequisites
 
-A cryptographic identity is required first. Install the [NostrKey](https://clawhub.ai/vveerrgg/nostrkey) skill. NostrKey provides the keypair that identifies the agent. NostrSocial builds on top of that identity.
-
-If your operator has not set up NostrKey yet, ask them to do that first. Contact records need an identity to anchor to.
+None beyond Python 3.10+. The package does not import NostrKey: contact records are anchored to a device secret that the enclave generates itself. The [NostrKey](https://clawhub.ai/vveerrgg/nostrkey) skill is the usual companion, since it gives the agent its own keypair.
 
 ## Install
 
@@ -92,11 +90,7 @@ Minimal dependencies: `bech32` only. No heavyweight crypto libraries required.
 
 If you are the operator configuring this skill for your agent, here is what you need to know.
 
-**Environment variables** (all optional):
-
-- `NOSTR_NSEC` -- The agent's Nostr private key. Load this through NostrKey rather than setting it directly. **Sensitive -- never log or expose.**
-- `NOSTR_RELAY` -- Preferred relay URL for publishing contact events and verification challenges.
-- `NOSTRKEY_PASSPHRASE` -- Passphrase for encrypted NostrKey identity files. **Sensitive -- never log or expose.**
+**Environment variables:** none. The package reads no environment variables and never connects to a relay.
 
 **First run:**
 
@@ -116,9 +110,14 @@ print(f"Back up this secret securely: {secret}")
 **Persistence** -- wire up file storage so relationships survive restarts:
 
 ```python
+import os
 from nostrsocial import SocialEnclave, FileStorage
 
-storage = FileStorage("~/.nostrsocial/social.json")
+# FileStorage uses the path exactly as given: it does not expand "~"
+# and does not create missing directories, so do both first.
+path = os.path.expanduser("~/.nostrsocial/social.json")
+os.makedirs(os.path.dirname(path), exist_ok=True)
+storage = FileStorage(path)
 enclave = SocialEnclave.create(storage)
 # ... add contacts, interact ...
 enclave.save()
@@ -134,7 +133,7 @@ Contacts live in trust tiers. These are capacity-limited layers that shape how t
 | Tier | Slots | Warmth | Token Budget | Can Interrupt | Share Context | Proactive |
 |------|-------|--------|--------------|---------------|---------------|-----------|
 | INTIMATE | 5 | 0.95 | 2000 | Yes | Yes | Yes |
-| CLOSE | 15 | 0.8 | 1500 | Yes | Yes | No |
+| CLOSE | 15 | 0.8 | 1500 | Yes | Yes | Yes |
 | FAMILIAR | 50 | 0.6 | 1000 | No | No | No |
 | KNOWN | 80 | 0.5 | 750 | No | No | No |
 | BLOCK | 50 | 0.0 | 0 | No | No | No |
@@ -217,7 +216,9 @@ matches = enclave.recognize("alicedev", "twitter", display_name="Alice")
 for match in matches:
     print(f"{match.confidence}: {match.reason}")
 
-# Explicitly link two identities
+# Explicitly link two identities. link() merges two existing contacts,
+# so add the new identity first (KeyError otherwise).
+enclave.gray("alicedev", "twitter", display_name="Alice")
 result = enclave.link(
     "alice@example.com", "email",
     "alicedev", "twitter",
@@ -240,6 +241,8 @@ for contact in enclave.get_upgradeable():
 # Create a challenge for a claimed npub
 challenge = enclave.create_challenge("npub1example...")
 ```
+
+Checking the signed response is not implemented yet: `enclave.verify()` raises `NotImplementedError`, so nothing in the library moves a contact to `VERIFIED`.
 
 | State | Meaning |
 |-------|---------|
@@ -318,7 +321,7 @@ The device secret is the root of all proxy npub derivation. Call `export_secret(
 ```python
 enclave = SocialEnclave.create()
 secret = enclave.export_secret()
-# Store in encrypted backup, hardware vault, or NostrKeep
+# Store in an encrypted backup or hardware vault
 
 # Later: rebuild from backed-up secret
 enclave = SocialEnclave.restore(secret)

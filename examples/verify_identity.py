@@ -28,7 +28,7 @@ def main():
     print(f"  Expires: {challenge.expires_at}")
     print("  Ask Alice to sign this nonce with her nsec")
 
-    # Full verification via relay ships in 0.2.0
+    # verify() is not implemented yet: it always raises NotImplementedError
     try:
         enclave.verify(challenge, "fake_signature")
     except NotImplementedError as e:
