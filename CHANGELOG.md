@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.5 (2026-12-16)
+
+### Changed
+
+- `verify()` and `verify_challenge()` docstrings and error message now state
+  plainly that challenge verification is not implemented and always raises
+  `NotImplementedError` (no version promises).
+- Removed references to a retired storage product from secret-handling
+  docstrings.
+- Dropped OpenClaw framing from package metadata and docs; Homepage and
+  Documentation now point to https://nse.dev/nostrsocial.html.
+
 ## 0.1.4 — 2026-07-19
 
 ### Reconciliation

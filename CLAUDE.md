@@ -1,6 +1,6 @@
 # nostrsocial
 
-Social graph manager for OpenClaw AI agents. Part of the Humanjava ecosystem.
+Social graph manager for AI agents. Part of the Humanjava ecosystem.
 
 ## Build & Test
 
@@ -24,7 +24,7 @@ pytest -v
   - `verify.py`: challenge creation works; verification is a stub
   - `storage.py` — MemoryStorage + FileStorage backends
 - `tests/` — pytest suite
-- `clawhub/` — OpenClaw skill metadata
+- `clawhub/` — ClawHub skill metadata
 
 ## Conventions
 

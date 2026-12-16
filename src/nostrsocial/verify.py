@@ -1,4 +1,4 @@
-"""Challenge-response identity verification (stub for 0.1.0)."""
+"""Challenge-response identity verification (verification not implemented yet)."""
 
 from __future__ import annotations
 
@@ -35,14 +35,14 @@ def create_challenge(claimed_npub: str, ttl_seconds: float = 300) -> Challenge:
 def verify_challenge(challenge: Challenge, signature: str) -> bool:
     """Verify a signed challenge response.
 
-    Not implemented in 0.1.0 — requires relay-based message exchange.
-    Full verification will ship in 0.2.0 using NIP-46 bunker flow.
+    Not implemented: verification requires relay-based message exchange,
+    which this package does not perform yet.
 
     Raises:
-        NotImplementedError: Always, in 0.1.0.
+        NotImplementedError: Always.
     """
     raise NotImplementedError(
         "Challenge verification requires relay interaction. "
-        "Shipping in 0.2.0 with NIP-46 bunker flow. "
+        "It is not implemented in this package yet. "
         "Use create_challenge() to generate nonces now."
     )

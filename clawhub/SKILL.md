@@ -1,7 +1,7 @@
 ---
 name: nostrsocial
 description: Social graph manager — contacts, trust tiers, and identity verification over Nostr
-version: 0.1.4
+version: 0.1.5
 metadata:
   openclaw:
     requires:

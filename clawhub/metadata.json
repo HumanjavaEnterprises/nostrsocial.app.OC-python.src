@@ -1,11 +1,11 @@
 {
   "slug": "nostrsocial",
   "name": "NostrSocial",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "summary": "Social graph manager — contacts, trust tiers, and identity verification over Nostr",
   "author": {
     "name": "Humanjava Enterprises",
-    "url": "https://loginwithnostr.com/python-agents"
+    "url": "https://nse.dev/nostrsocial.html"
   },
   "license": "MIT",
   "acceptLicenseTerms": true,

@@ -1,4 +1,4 @@
-"""NostrSocial — Social graph manager for OpenClaw AI agents."""
+"""NostrSocial: social graph manager for AI agents."""
 
 from .types import (
     BehaviorRules,
@@ -29,7 +29,7 @@ from .storage import FileStorage, MemoryStorage, StorageBackend
 from .guardrails import Guardrails, ScreenResult
 from .verify import Challenge
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 
 __all__ = [
     # Core types

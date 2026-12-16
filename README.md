@@ -1,4 +1,4 @@
-# NostrSocial for OpenClaw
+# NostrSocial
 
 **Give your AI agent a social graph.**
 
@@ -250,17 +250,17 @@ enclave.save()
 
 This isn't a drive-by package. NostrSocial is under active development as part of the [NSE](https://nse.dev) sovereign AI initiative. The roadmap includes:
 
-- **0.2.0** — Full NIP-46 challenge-response verification (replacing the current stub)
-- **0.3.0** — Relay-based contact discovery and sync
+- **Planned:** NIP-46 challenge-response verification (`verify()` currently raises `NotImplementedError`)
+- **Planned:** relay-based contact discovery and sync
 - Ongoing refinement of evaluation heuristics, guardrail coverage, and drift tuning based on real-world agent deployments
 
-If you're building with it, we want to hear what works and what doesn't. File issues on [GitHub](https://github.com/HumanjavaEnterprises/nostrsocial.app.OC-python.src) or reach out through the [OpenClaw community](https://loginwithnostr.com/python-agents).
+If you're building with it, we want to hear what works and what doesn't. File issues on [GitHub](https://github.com/HumanjavaEnterprises/nostrsocial.app.OC-python.src) or see [nse.dev](https://nse.dev).
 
-## OpenClaw Skill
+## ClawHub Skill
 
-NostrSocial is published on [ClawHub](https://loginwithnostr.com/python-agents) as the `nostrsocial` skill. It's the **Relationships** pillar of the NSE stack, which has seven pillars in three groups: Self (identity, profile, memory), Agency (finance, time) and Others (relationships, alignment). [nse-orchestrator](https://pypi.org/project/nse-orchestrator/) 0.3.x wires all seven.
+NostrSocial is published on [ClawHub](https://clawhub.ai/) as the `nostrsocial` skill. It's the **Relationships** pillar of NSE (Nostr Secure Enclave), which has seven pillars in three groups: Self (identity, profile, memory), Agency (finance, time) and Others (relationships, alignment). [nse-orchestrator](https://pypi.org/project/nse-orchestrator/) 0.3.x wires all seven.
 
-Full documentation, support, and policies at [loginwithnostr.com/python-agents](https://loginwithnostr.com/python-agents).
+Full documentation at [nse.dev/nostrsocial.html](https://nse.dev/nostrsocial.html).
 
 ## License
 

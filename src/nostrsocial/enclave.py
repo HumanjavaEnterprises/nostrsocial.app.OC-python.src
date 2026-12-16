@@ -68,7 +68,7 @@ class SocialEnclave:
         ⚠️  IMPORTANT: The device secret is the root of all proxy npub derivation.
         If lost, every proxy identity in this enclave becomes unrecoverable.
         Call export_secret() immediately after creation and store the result
-        securely (e.g., encrypted backup, hardware vault, NostrKeep).
+        securely (e.g., encrypted backup, or hardware vault).
 
         Capacity and drift thresholds are configurable. Pass None for defaults.
         """
@@ -96,7 +96,7 @@ class SocialEnclave:
 
         ⚠️  This is the root key for all proxy npub derivation in this enclave.
         Losing it means losing the ability to regenerate proxy identities.
-        Store it securely — encrypted backup, hardware vault, or NostrKeep.
+        Store it securely, for example in an encrypted backup or hardware vault.
 
         Returns a base64-encoded string that can be passed to restore().
         """
@@ -684,7 +684,7 @@ class SocialEnclave:
         return create_challenge(claimed_npub, ttl_seconds)
 
     def verify(self, challenge: Challenge, signature: str) -> bool:
-        """Verify a challenge response. Raises NotImplementedError in 0.1.0."""
+        """Verify a challenge response. Not implemented yet: always raises NotImplementedError."""
         return verify_challenge(challenge, signature)
 
     def save(self) -> None:

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nostrsocial"
-version = "0.1.4"
-description = "Social graph manager for OpenClaw AI agents — contacts, trust tiers, and identity verification over Nostr"
+version = "0.1.5"
+description = "Social graph manager for AI agents: contacts, trust tiers, and identity verification over Nostr"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -16,7 +16,6 @@ keywords = [
     "nostr",
     "social",
     "contacts",
-    "openclaw",
     "ai",
     "trust",
     "sovereign",
@@ -45,9 +44,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://loginwithnostr.com/python-agents"
+Homepage = "https://nse.dev/nostrsocial.html"
 Repository = "https://github.com/HumanjavaEnterprises/nostrsocial.app.OC-python.src"
-Documentation = "https://loginwithnostr.com/python-agents"
+Documentation = "https://nse.dev/nostrsocial.html"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nostrsocial"]
